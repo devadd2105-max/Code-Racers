@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Code Racers</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <h1><span class="flag" aria-hidden="true"></span>Code Racers</h1>
+  <div class="day">
+    <button id="prevDay" aria-label="Previous day">‹</button>
+    <input type="date" id="date" aria-label="Track date">
+    <button id="nextDay" aria-label="Next day">›</button>
+    <button id="todayBtn">Today</button>
+  </div>
+  <label class="name">Racer name <input id="name" maxlength="20" placeholder="Anonymous" autocomplete="off"></label>
+</header>
+<main>
+  <section class="stage">
+    <div class="screen">
+      <canvas id="canvas" width="1000" height="700" aria-label="Race track"></canvas>
+      <div id="banner" hidden></div>
+    </div>
+    <div class="hud"><span id="clock">0.00 s</span><span id="status" role="status">Drive the track, or write a bot to drive it for you.</span></div>
+    <div class="pad" aria-label="Touch controls">
+      <button data-key="left" aria-label="Steer left">◀</button>
+      <button data-key="right" aria-label="Steer right">▶</button>
+      <button data-key="down" aria-label="Brake">Brake</button>
+      <button data-key="up" aria-label="Accelerate">Gas</button>
+    </div>
+  </section>
+  <section class="panel">
+    <nav role="tablist">
+      <button role="tab" data-tab="drive" aria-selected="true">1. Drive</button>
+      <button role="tab" data-tab="bot" aria-selected="false">2. Bot</button>
+      <button role="tab" data-tab="race" aria-selected="false">3. Race</button>
+    </nav>
+
+    <div data-panel="drive">
+      <p>Set a ghost: one lap, as fast as you can.</p>
+      <p class="keys"><b>Arrows</b> or <b>WASD</b> to drive · <b>R</b> restart · <b>Esc</b> stop</p>
+      <button id="driveBtn" class="primary">Start driving</button>
+      <label class="check"><input type="checkbox" id="showGhosts" checked> Show other racers as ghosts</label>
+      <p id="best" class="result"></p>
+    </div>
+
+    <div data-panel="bot" hidden>
+      <div class="row">
+        <div class="seg"><button id="modeBlocks">Blocks</button><button id="modeCode">Code</button></div>
+        <select id="example" aria-label="Load an example">
+          <option value="">Load an example…</option>
+          <option value="first">First steps</option>
+          <option value="follow">Follow the road</option>
+        </select>
+      </div>
+      <div id="blocksView">
+        <div id="rules"></div>
+        <button id="addRule">+ Add rule</button>
+        <pre id="preview" aria-label="Your blocks as code"></pre>
+      </div>
+      <div id="codeView" hidden>
+        <textarea id="code" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Bot code" rows="14"></textarea>
+        <details>
+          <summary>What can my bot use?</summary>
+          <p>Your code runs 60 times a second. Each time, the car starts with full gas and straight wheels, and no variables are remembered.</p>
+          <p><b>Distances to the wall</b> (0 to 240): <code>front left right front_left front_right</code><br>
+             <b>Also:</b> <code>speed</code> (0 to 260), <code>time</code>, <code>wall_ahead wall_left wall_right</code></p>
+          <p><b>Actions:</b> <code>turn_left() turn_right() straight() gas() brake() coast()</code><br>
+             <b>Fine control:</b> <code>turn(0.4)</code> or <code>steer = -0.4</code> (-1 is full left), <code>throttle = 0.5</code></p>
+          <p><code>if / elif / else</code>, <code>and or not</code>, <code>+ - * /</code>, <code>abs() min() max()</code> and your own variables. No loops.</p>
+        </details>
+      </div>
+      <p id="codeError" class="error" role="alert"></p>
+      <div class="row">
+        <button id="runBot" class="primary">Run bot</button>
+        <button id="weekBtn">Test on the last 7 tracks</button>
+      </div>
+      <p id="botResult" class="result"></p>
+    </div>
+
+    <div data-panel="race" hidden>
+      <div class="row">
+        <button id="shareDrive">Get my drive code</button>
+        <button id="shareBot">Get my bot code</button>
+      </div>
+      <div id="shareOut" hidden>
+        <textarea id="shareText" readonly rows="3" aria-label="Your share code"></textarea>
+        <button id="copyShare">Copy</button> <span id="shareNote"></span>
+      </div>
+      <label for="paste">Paste friends' codes (one or many)</label>
+      <textarea id="paste" rows="3" placeholder="CR1.…"></textarea>
+      <button id="addCodes">Add to the grid</button>
+      <p id="pasteResult" class="result" role="status"></p>
+      <div class="row">
+        <button id="raceBtn" class="primary">Race everyone</button>
+        <select id="rate" aria-label="Replay speed"><option value="0.5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option><option value="4">4×</option></select>
+        <button id="copyResults">Copy results</button>
+      </div>
+      <ol id="board"></ol>
+    </div>
+  </section>
+</main>
+<script src="js/engine.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
