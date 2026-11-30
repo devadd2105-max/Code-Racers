@@ -3,7 +3,7 @@
 Race a track by hand, then write a bot to beat yourself. No server, no accounts, no build step.
 
 ## Play
-Play online: https://devadd2105-max.github.io/code-racers/ (once GitHub Pages is on).
+Play online: https://devadd2105-max.github.io/Code-Racers/ (once GitHub Pages is on).
 
 Or open `index.html` in a browser.
 
