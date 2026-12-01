@@ -83,3 +83,21 @@ test('every built-in example finishes a year of daily tracks', () => {
       assert.ok(R.simulate(day(i), { type: 'bot', code }).time !== null, name + ' should finish ' + day(i));
   }
 });
+
+test('names are cut without splitting characters and cannot be invisible', () => {
+  assert.equal(R.cleanName('abcdefghijklmnopqrs🏎'), 'abcdefghijklmnopqrs');
+  assert.equal(R.cleanName('abcdefghijklmnopqr🏎'), 'abcdefghijklmnopqr🏎');
+  assert.equal(R.cleanName('​​‍'), 'Anonymous');
+  assert.equal(R.cleanName(' Deva​ '), 'Deva');
+});
+
+test('share codes survive line wrapping and several can be pasted at once', () => {
+  const a = R.encodeShare({ type: 'bot', date: day(0), name: 'a', code: FOLLOW });
+  const b = R.encodeShare({ type: 'bot', date: day(0), name: 'b', code: 'turn_left()' });
+  const wrap = c => c.match(/.{1,20}/g).join('\n');
+  assert.deepEqual(R.findCodes(a), [a]);
+  assert.deepEqual(R.findCodes('Here: ' + wrap(a) + '\nthanks\n' + b + ' ' + wrap(a)), [a, b, a]);
+  assert.deepEqual(R.findCodes('CR1.\n' + a.slice(4)), [a]);
+  assert.deepEqual(R.findCodes(a.slice(0, -6) + ' good luck'), [a.slice(0, -6)]);
+  assert.deepEqual(R.findCodes('no codes here'), []);
+});

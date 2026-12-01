@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Code Racers</title>
 <link rel="stylesheet" href="style.css">
@@ -17,11 +18,12 @@
   </div>
   <label class="name">Racer name <input id="name" maxlength="20" placeholder="Anonymous" autocomplete="off"></label>
 </header>
+<p id="boot">If the track does not appear, check that JavaScript is on and reload the page.</p>
 <main>
   <section class="stage">
     <div class="screen">
       <canvas id="canvas" width="1000" height="700" aria-label="Race track"></canvas>
-      <div id="banner" hidden></div>
+      <div id="banner" aria-hidden="true" hidden></div>
     </div>
     <div class="hud"><span id="clock">0.00 s</span><span id="status" role="status">Drive the track, or write a bot to drive it for you.</span></div>
     <div class="pad" aria-label="Touch controls">
@@ -33,12 +35,12 @@
   </section>
   <section class="panel">
     <nav role="tablist">
-      <button role="tab" data-tab="drive" aria-selected="true">1. Drive</button>
-      <button role="tab" data-tab="bot" aria-selected="false">2. Bot</button>
-      <button role="tab" data-tab="race" aria-selected="false">3. Race</button>
+      <button role="tab" id="tab-drive" aria-controls="panel-drive" data-tab="drive" aria-selected="true">1. Drive</button>
+      <button role="tab" id="tab-bot" aria-controls="panel-bot" data-tab="bot" aria-selected="false">2. Bot</button>
+      <button role="tab" id="tab-race" aria-controls="panel-race" data-tab="race" aria-selected="false">3. Race</button>
     </nav>
 
-    <div data-panel="drive">
+    <div data-panel="drive" id="panel-drive" role="tabpanel" aria-labelledby="tab-drive">
       <p>Set a ghost: one lap, as fast as you can.</p>
       <p class="keys"><b>Arrows</b> or <b>WASD</b> to drive · <b>R</b> restart · <b>Esc</b> stop</p>
       <button id="driveBtn" class="primary">Start driving</button>
@@ -46,7 +48,7 @@
       <p id="best" class="result"></p>
     </div>
 
-    <div data-panel="bot" hidden>
+    <div data-panel="bot" id="panel-bot" role="tabpanel" aria-labelledby="tab-bot" hidden>
       <div class="row">
         <div class="seg"><button id="modeBlocks">Blocks</button><button id="modeCode">Code</button></div>
         <select id="example" aria-label="Load an example">
@@ -61,7 +63,8 @@
         <pre id="preview" aria-label="Your blocks as code"></pre>
       </div>
       <div id="codeView" hidden>
-        <textarea id="code" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Bot code" rows="14"></textarea>
+        <textarea id="code" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Bot code" rows="14" aria-describedby="tabHint"></textarea>
+        <p id="tabHint" class="hint">Tab indents. To move on, press Esc then Tab, or Shift+Tab.</p>
         <details>
           <summary>What can my bot use?</summary>
           <p>Your code runs 60 times a second. Each time, the car starts with full gas and straight wheels, and no variables are remembered.</p>
@@ -80,7 +83,7 @@
       <p id="botResult" class="result"></p>
     </div>
 
-    <div data-panel="race" hidden>
+    <div data-panel="race" id="panel-race" role="tabpanel" aria-labelledby="tab-race" hidden>
       <div class="row">
         <button id="shareDrive">Get my drive code</button>
         <button id="shareBot">Get my bot code</button>

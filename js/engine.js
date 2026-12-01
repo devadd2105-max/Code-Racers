@@ -430,7 +430,14 @@ function fromB64(str) {
   return out;
 }
 function checksum(bytes) { let h = 0x811c; for (const b of bytes) h = (Math.imul(h ^ b, 0x0193) >>> 0) & 0xFFFF; return h; }
-const cleanName = n => String(n || '').replace(/[\u0000-\u001f\u007f-\u009f‪-‮⁦-⁩]/g, '').trim().slice(0, 20) || 'Anonymous';
+/* Cut to 20 characters without splitting an emoji; a name nobody can see counts as no name. */
+function cleanName(n) {
+  const text = String(n || '').replace(/[\u0000-\u001f\u007f-\u009f­​⁠﻿‪-‮⁦-⁩]/g, '').trim();
+  const parts = typeof Intl !== 'undefined' && Intl.Segmenter ? Array.from(new Intl.Segmenter().segment(text), p => p.segment) : Array.from(text);
+  let out = '';
+  for (const p of parts) { if (out.length + p.length > 20) break; out += p; }
+  return /^[\s\p{Default_Ignorable_Code_Point}]*$/u.test(out) ? 'Anonymous' : out.trim();
+}
 
 function shrink(code) {   // drop comments and blank lines, use 1-space steps
   const levels = [0];
@@ -490,7 +497,22 @@ function decodeShare(text) {
   return entry;
 }
 
-const api = { W, H, HZ, MAX_TICKS, SENSOR_RANGE, SENSOR_NAMES, today, shiftDate, isDate, makeTrack, newCar, step, sensors,
+/* Pull share codes out of pasted text. Chat apps wrap long codes, so pieces are joined until the checksum fits. */
+function findCodes(text) {
+  return String(text).split(/(?=CR1\.)/).filter(chunk => chunk.startsWith('CR1.')).map(chunk => {
+    const [first, ...rest] = chunk.split(/\s+/).filter(Boolean);
+    const head = /^CR1\.[A-Za-z0-9_-]*/.exec(first)[0];
+    let joined = head;
+    for (let i = 0; ; i++) {
+      try { decodeShare(joined); return joined; } catch (e) { /* maybe the rest is on the next line */ }
+      const next = rest[i];
+      if (head !== first || i >= 400 || !next || !/^[A-Za-z0-9_-]+$/.test(next) || joined.length + next.length > 24004) return head;
+      joined += next;
+    }
+  });
+}
+
+const api = { findCodes, W, H, HZ, MAX_TICKS, SENSOR_RANGE, SENSOR_NAMES, today, shiftDate, isDate, makeTrack, newCar, step, sensors,
   compile, CodeError, simulate, encodeInput, decodeInput, encodeShare, decodeShare, cleanName, shrink, sin, cos,
   EXAMPLES, BOOLS, ACTIONS, blocksToCode };
 if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.Racer = api;

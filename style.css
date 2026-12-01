@@ -15,13 +15,19 @@ button:disabled{opacity:.5;cursor:default}
 main{display:grid;grid-template-columns:minmax(0,1fr) 430px;gap:18px;padding:18px 20px;max-width:1500px;margin:0 auto}
 @media(max-width:950px){main{grid-template-columns:minmax(0,1fr);padding:10px}}
 .screen{position:relative}
-canvas{display:block;width:100%;height:auto;aspect-ratio:10/7;border-radius:10px;border:1px solid var(--line);touch-action:manipulation}
+canvas{display:block;margin:0 auto;width:min(100%,max(260px,calc((100vh - 70px) * 10 / 7)));height:auto;aspect-ratio:10/7;border-radius:10px;border:1px solid var(--line);touch-action:manipulation}
 #banner{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:clamp(40px,9vw,96px);font-weight:800;color:var(--accent);text-shadow:0 3px 14px #000;pointer-events:none}
 .hud{display:flex;gap:16px;align-items:baseline;padding:8px 2px}
 #clock{font:600 22px ui-monospace,Menlo,Consolas,monospace;min-width:6.5em}
 #status{color:var(--dim)}
 .pad{display:none;grid-template-columns:1fr 1fr 1fr 1fr;gap:8px;user-select:none;-webkit-user-select:none}
 .pad button{padding:18px 4px;touch-action:none}
+/* phone held sideways: touch buttons sit beside the track instead of under it */
+@media(pointer:coarse) and (orientation:landscape) and (max-height:600px){
+  .stage{display:grid;grid-template-columns:minmax(0,1fr) 168px;column-gap:10px;align-content:start}
+  .stage .screen,.stage .hud{grid-column:1}
+  .stage .pad{grid-column:2;grid-row:1/span 2;grid-template-columns:1fr 1fr;align-self:end}
+}
 @media(pointer:coarse){.pad{display:grid}.keys{display:none}}
 .panel{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px;align-self:start;min-width:0}
 nav{display:flex;gap:4px;border-bottom:1px solid var(--line);margin:-4px 0 12px}
@@ -50,3 +56,9 @@ details p{color:var(--dim);margin:8px 0}summary{cursor:pointer}
 #board .kind{color:var(--dim);font-size:13px}
 #board .t{font-family:ui-monospace,Menlo,Consolas,monospace}
 #board button{padding:0 8px}
+.rule .tools button,.rule .row>button,#board button{min-width:26px;min-height:26px}
+.check input{width:18px;height:18px;vertical-align:middle}
+.hint{color:var(--dim);font-size:13px;margin:4px 0 0}
+/* shown only if the scripts never start */
+#boot{margin:10px 20px;color:var(--bad);visibility:hidden;animation:boot 0s 3s forwards}
+@keyframes boot{to{visibility:visible}}
